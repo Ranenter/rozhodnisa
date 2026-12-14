@@ -774,6 +774,44 @@ body{
 .voting-box__list li span{color:var(--muted)}
 
 /* ── FAQ ── */
+.stats-mini{background:#fff;border-top:1px solid var(--border);padding:2.4rem 1.2rem 2.6rem}
+.stats-mini__inner{max-width:680px;margin:0 auto;text-align:center}
+.stats-mini__title{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.6rem;font-weight:800;color:var(--text);margin:0 0 1.2rem;text-transform:uppercase;letter-spacing:.04em}
+.stats-mini__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.sm-t{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem .5rem .8rem;display:flex;flex-direction:column;gap:.3rem}
+.sm-n{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:2rem;font-weight:800;line-height:1;color:var(--sk-blue)}
+.sm-n small{font-size:.95rem}
+.sm-l{font-size:.78rem;line-height:1.35;color:var(--text)}
+.sm-s{font-size:.7rem;line-height:1.35;color:var(--muted)}
+@media(max-width:600px){.stats-mini{padding:2rem .9rem 2.2rem}.stats-mini__grid{grid-template-columns:repeat(2,1fr)}.stats-mini__title{font-size:1.35rem}}
+body.agent-on .stats-mini{display:none}
+.sm-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.6rem;text-align:left}
+.sm-col{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem .85rem .7rem}
+.sm-col h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--sk-red);margin:0 0 .5rem}
+.sm-col ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.sm-col li{display:grid;grid-template-columns:1fr auto;gap:.1rem .5rem;font-size:.82rem;color:var(--text)}
+.sm-p{font-weight:800;font-variant-numeric:tabular-nums}
+.sm-bar{grid-column:1/-1;height:5px;background:var(--surface2,#e9edf3);border-radius:99px;overflow:hidden}
+.sm-bar i{display:block;height:100%;background:var(--sk-blue);border-radius:99px}
+.sm-next{margin:1rem 0 0;background:var(--sk-blue);color:#fff;border-radius:14px;padding:1.1rem 1.2rem 1.2rem;text-align:left}
+.sm-next__tag{display:inline-block;background:#fff;color:var(--sk-blue);font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;border-radius:99px;padding:.15rem .55rem}
+.sm-next h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.5rem;font-weight:800;margin:.45rem 0 .3rem;color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.sm-next p{font-size:.88rem;line-height:1.5;margin:0;color:rgba(255,255,255,.92)}
+.notify [hidden]{display:none!important}
+.notify{margin:1rem 0 0;text-align:left}
+.notify__hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.notify__label{display:block;font-weight:700;font-size:.9rem;margin:0 0 .4rem}
+.notify__row{display:flex;gap:.4rem;flex-wrap:wrap}
+.notify__row input{flex:1 1 200px;min-width:0;font:inherit;font-size:16px;padding:.65rem .8rem;border-radius:10px;border:1px solid #c9d2e3;background:#fff;color:#1a1a1a}
+.notify__row button{font:inherit;font-weight:800;padding:.65rem 1.1rem;border-radius:10px;border:0;cursor:pointer;background:#C8102E;color:#fff}
+.notify__consent{display:flex;gap:.5rem;align-items:flex-start;font-size:.76rem;line-height:1.45;margin:.6rem 0 0}
+.notify__consent input{margin-top:.15rem;flex-shrink:0}
+.notify__ok{font-weight:700;margin:.6rem 0 0}
+.notify__err{font-weight:700;margin:.6rem 0 0;color:#ffd6dc}
+.sm-next .notify__label,.sm-next .notify__consent,.sm-next .notify__ok{color:#fff}
+.sm-next__more{color:#fff;font-weight:700;text-decoration:underline;white-space:nowrap}
+.sm-note{font-size:.74rem;color:var(--muted);line-height:1.55;margin:1rem auto 0;max-width:600px}
+@media(max-width:600px){.sm-cols{grid-template-columns:1fr}}
 .faq-section{background:var(--surface);border-top:1px solid var(--border);padding:3rem 1.2rem 3.5rem;content-visibility:auto;contain-intrinsic-size:auto 800px}
 .faq-inner{max-width:680px;margin:0 auto}
 .faq-title{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:1.6rem;font-weight:800;color:var(--text);margin-bottom:1.4rem;text-align:center;text-transform:uppercase;letter-spacing:.04em}
@@ -1175,7 +1213,7 @@ body.agent-on .agent-toggle__thumb{transform:translateX(16px);background:#1A7A42
   var days=Math.floor(Date.UTC(2026,9,24)/86400000)-Math.floor((now+2*3600000)/86400000);
   var calc='<a href="/">Zisti, s kým sa zhoduješ&nbsp;→</a>';
   var html;
-  if(now>=CLOSE) html='<strong>Voľby sa skončili.</strong> Pozri, kto vyhral, a porovnaj sa so zvolenými. <a href="/vysledky">Výsledky volieb&nbsp;→</a>';
+  if(now>=CLOSE) html='<strong>Voľby sa skončili.</strong> Ďakujeme, že ste kalkulačku použili. Ďalší projekt: <strong>parlamentné voľby 2027</strong>, čoskoro.';
   else if(now>=OPEN) html='<strong>Dnes sú voľby.</strong> Volebné miestnosti sú otvorené do 20:00. <a href="/ako-volit">Ako voliť&nbsp;→</a>';
   else if(days<=0) html='<strong>Dnes sú voľby</strong>, volebné miestnosti sa otvárajú o 7:00 a zatvárajú o 20:00. '+calc;
   else if(days===1) html='<strong>Voľby sú zajtra</strong>, v sobotu 24. októbra od 7:00 do 20:00. '+calc;
@@ -1192,10 +1230,6 @@ body.agent-on .agent-toggle__thumb{transform:translateX(16px);background:#1A7A42
   </button>
   <div class="nav-dropdown" id="navDropdown">
     <span class="nav-dropdown__label">rozhodnisa.sk</span>
-    <a href="/vysledky" class="nav-link">
-      <svg class="nav-link__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="8" width="2.6" height="5.5" rx=".6" stroke="currentColor" stroke-width="1.3"/><rect x="6.7" y="4.5" width="2.6" height="9" rx=".6" stroke="currentColor" stroke-width="1.3"/><rect x="10.9" y="2.5" width="2.6" height="11" rx=".6" stroke="currentColor" stroke-width="1.3"/></svg>
-      Výsledky volieb
-    </a>
     <a href="/" class="nav-link" aria-current="page">
       <svg class="nav-link__icon" viewBox="0 0 17 17" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 9l2 2 3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Volebná kalkulačka
@@ -1227,7 +1261,7 @@ body.agent-on .agent-toggle__thumb{transform:translateX(16px);background:#1A7A42
     <div class="tricolor-bar"></div>
     <h2 class="hero-h2">Porovnaj svoje názory so zvoleným primátorom a predsedom kraja</h2>
     <p class="election-name">Voľby 24. októbra 2026</p>
-    <a class="badge-vote" href="/vysledky" style="text-decoration:none;display:inline-block">Pozri, kto vyhral, s hlasmi a percentami&nbsp;→</a>
+    <div class="badge-vote">Ďalší projekt: Parlamentné voľby 2027 · čoskoro</div>
     <div class="hero-crest-bg"><svg viewBox="0 0 100 116" xmlns="http://www.w3.org/2000/svg"><path d="M50 2 L98 20 L98 68 Q98 100 50 114 Q2 100 2 68 L2 20 Z" fill="#0B4EA2"/></svg></div>
     <p class="tagline">Odpovedz na 25 otázok a zisti, ako blízko máš k víťazom aj k ostatným kandidátom.</p>
     <p class="hero-cities">Bratislava · Košice · Prešov · Žilina · Banská Bystrica · Nitra · Trnava · Trenčín · Martin · Poprad · Michalovce · Spišská Nová Ves</p>
@@ -1497,6 +1531,38 @@ body.agent-on .agent-toggle__thumb{transform:translateX(16px);background:#1A7A42
 </div>
 
 </main>
+<!-- ── Komunálne a krajské voľby 2026 v číslach ── -->
+<section class="stats-mini" aria-labelledby="statsMiniTitle">
+  <div class="stats-mini__inner">
+    <h2 class="stats-mini__title" id="statsMiniTitle">Komunálne a krajské voľby 2026 v číslach</h2>
+    <div class="stats-mini__grid">
+      <div class="sm-t"><span class="sm-n">10 500</span><span class="sm-l">ľudí použilo kalkulačku</span></div>
+      <div class="sm-t"><span class="sm-n">7 150</span><span class="sm-l">z nich v októbri pred voľbami</span></div>
+      <div class="sm-t"><span class="sm-n">33</span><span class="sm-l">zo 121 kandidátov overilo svoje odpovede</span></div>
+      <div class="sm-t"><span class="sm-n">+2,8<small> p. b.</small></span><span class="sm-l">vyššia účasť v krajských voľbách oproti roku 2022</span><span class="sm-s">Sme radi, že sme pri tom mohli byť.</span></div>
+    </div>
+    <div class="sm-cols">
+      <div class="sm-col"><h3>Odkiaľ boli</h3><ol><li><span>Slovensko</span><span class="sm-p">92 %</span><span class="sm-bar"><i style="width:92%"></i></span></li><li><span>Česko</span><span class="sm-p">3 %</span><span class="sm-bar"><i style="width:3%"></i></span></li><li><span>USA</span><span class="sm-p">2 %</span><span class="sm-bar"><i style="width:2%"></i></span></li></ol></div>
+      <div class="sm-col"><h3>Ako nás našli</h3><ol><li><span>Google</span><span class="sm-p">62 %</span><span class="sm-bar"><i style="width:62%"></i></span></li><li><span>Facebook</span><span class="sm-p">23 %</span><span class="sm-bar"><i style="width:23%"></i></span></li><li><span>Instagram</span><span class="sm-p">9 %</span><span class="sm-bar"><i style="width:9%"></i></span></li></ol></div>
+      <div class="sm-col"><h3>Prehliadač</h3><ol><li><span>Chrome</span><span class="sm-p">44 %</span><span class="sm-bar"><i style="width:44%"></i></span></li><li><span>Safari na iPhone</span><span class="sm-p">24 %</span><span class="sm-bar"><i style="width:24%"></i></span></li><li><span>Edge</span><span class="sm-p">8 %</span><span class="sm-bar"><i style="width:8%"></i></span></li></ol></div>
+    </div>
+    <div class="sm-next">
+      <span class="sm-next__tag">Čoskoro</span>
+      <h3>Parlamentné voľby 2027</h3>
+      <p>Naším ďalším projektom bude volebná kalkulačka pre parlamentné voľby 2027. <a class="sm-next__more" href="/parlamentna-kalkulacka">Viac o parlamentnej kalkulačke&nbsp;→</a></p>
+      <form class="notify" name="notify-2027" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/parlamentna-kalkulacka?prihlaseny=1">
+  <input type="hidden" name="form-name" value="notify-2027">
+  <p class="notify__hp"><label>Nevypĺňať: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+  <label class="notify__label" for="notifyEmailHome">Daj mi vedieť, keď ju spustíme</label>
+  <div class="notify__row"><input id="notifyEmailHome" type="email" name="email" required placeholder="tvoj@email.sk" autocomplete="email"><button type="submit">Upozorniť ma</button></div>
+  <label class="notify__consent"><input type="checkbox" name="suhlas" value="ano" required> Súhlasím, aby rozhodnisa.sk použila môj e-mail len na jednu správu o spustení parlamentnej kalkulačky. Potom ho zmažeme.</label>
+  <p class="notify__ok" role="status" hidden>Ďakujeme, dáme ti vedieť.</p>
+  <p class="notify__err" role="alert" hidden>Nepodarilo sa odoslať. Skús to prosím znova.</p>
+</form>
+    </div>
+    <p class="sm-note">Rast účasti si nepripisujeme, má veľa príčin. Údaje k 30. 11. 2026: Umami (anonymná analytika bez cookies), Štatistický úrad SR. Pri zdrojoch ide o podiel z návštev so známym zdrojom.</p>
+  </div>
+</section>
 <!-- ── FAQ ── -->
 <section class="faq-section" id="faq">
   <div class="faq-inner">
@@ -1609,7 +1675,7 @@ body.agent-on .agent-toggle__thumb{transform:translateX(16px);background:#1A7A42
 
       <div class="footer-col">
         <div class="footer-col__title">Sprievodcovia</div>
-        <a class="footer-link" href="/vysledky">Výsledky volieb</a>
+        <a class="footer-link" href="/parlamentna-kalkulacka">Parlamentná kalkulačka 2027</a>
 <a class="footer-link" href="/ako-volit">Ako voliť</a>
         <a class="footer-link" href="/kandidati">Prehľad kandidátov</a>
         <a class="footer-link" href="/pre-media">Pre médiá</a>
@@ -2057,6 +2123,11 @@ const VAA = (function(){
 
   function _showResults(){
     const results = _score();
+    try{ const _k=city+'_'+type; window._vaaDone=window._vaaDone||{};
+      if(!window._vaaDone[_k] && window.umami && typeof window.umami.track==='function'){
+        window._vaaDone[_k]=1;
+        window.umami.track('quiz-complete', { mesto: city, typ: type, odpovede: answers.filter(a=>a&&a!=='skip').length });
+      } }catch(e){}
     const meta = CITY_META[city] || {};
     const typeLbl = type==='primator' ? meta.primator : meta.vuc;
     const answered = answers.filter(a=>a&&a!=='skip').length;
@@ -2803,6 +2874,25 @@ const VAA = (function(){
     obs.observe(results, { attributes: true, attributeFilter: ['class'] });
   }
   restoreIfVoted();
+})();
+</script>
+<script>
+(function(){
+  document.querySelectorAll('form.notify').forEach(function(f){
+    if(/[?&]prihlaseny=1/.test(location.search)){ var ok0=f.querySelector('.notify__ok'); if(ok0) ok0.hidden=false; }
+    f.addEventListener('submit',function(e){
+      if(!window.fetch||!window.URLSearchParams) return;
+      e.preventDefault();
+      var btn=f.querySelector('button'); btn.disabled=true;
+      fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()})
+        .then(function(r){ if(!r.ok) throw 0;
+          f.querySelector('.notify__row').hidden=true; f.querySelector('.notify__consent').hidden=true; f.querySelector('.notify__label').hidden=true;
+          f.querySelector('.notify__err').hidden=true; f.querySelector('.notify__ok').hidden=false;
+          try{ if(window.umami) umami.track('notify-signup',{stranka:location.pathname}); }catch(_){}
+        })
+        .catch(function(){ btn.disabled=false; f.querySelector('.notify__err').hidden=false; });
+    });
+  });
 })();
 </script>
 

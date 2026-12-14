@@ -18,6 +18,11 @@
   status = 200
 
 [[redirects]]
+  from = "/parlamentna-kalkulacka"
+  to = "/parlamentna-kalkulacka.html"
+  status = 200
+
+[[redirects]]
   from = "/vysledky"
   to = "/vysledky.html"
   status = 200

@@ -691,6 +691,9 @@ function switchCity(cityId, btn){
 </script>
 <style>
 .civic-strip{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 6px;min-height:48px}
+.civic-strip--rrz{align-items:center}
+.civic-rrz-src{font-size:11px;color:var(--muted);align-self:center}
+.civic-rrz-src a{color:var(--sk-blue)}
 .civic-pill{display:inline-flex;flex-direction:column;gap:1px;padding:6px 11px;background:var(--surface);border:.5px solid var(--border);border-radius:8px;line-height:1.25}
 .civic-pill .cl{font-size:11px;color:var(--muted)}
 .civic-pill .cv{font-size:14px;font-weight:700;color:var(--text)}
@@ -756,6 +759,19 @@ try{
   };
   var VUC={poprad:'presov',snv:'kosice',michalovce:'kosice',martin:'zilina'};
   var SUSR='https://volby.statistics.sk', INEKO='http://www.hospodarenieobci.sk';
+  /* Podielové dane (výnos dane z príjmov FO), odhad Rady pre rozpočtovú zodpovednosť z 12/2026, mil. €: [2026, 2027].
+     Zdroj: https://www.rrz.sk/komunalna-kalkulacka/ (Bratislava a Košice = magistrát, mestské časti zvlášť) */
+  var RRZ={"bratislava_primator":[243.44,255.67],"kosice_primator":[102.39,106.71],"presov_primator":[43.19,44.78],"zilina_primator":[41.82,43.84],"bystrica_primator":[36.18,37.73],"nitra_primator":[37.34,38.98],"trnava_primator":[29.04,30.31],"trencin_primator":[26.08,27.31],"martin_primator":[25.92,26.96],"poprad_primator":[23.89,24.96],"michalovce_primator":[16.52,17.07],"snv_primator":[16.49,16.88],"bratislava_vuc":[160.81,172.24],"trnava_vuc":[142.86,154.65],"trencin_vuc":[140.68,151.47],"nitra_vuc":[177.75,190.98],"zilina_vuc":[166.06,176.49],"bystrica_vuc":[181.75,192.9],"presov_vuc":[197.29,212.85],"kosice_vuc":[175.79,187.43],"ba_stare_mesto":[7.54,7.91],"ba_petrzalka":[18.98,19.93],"ke_stare_mesto":[1.17,1.23],"ke_zapad":[2.1,2.18]};
+  var RRZURL='https://www.rrz.sk/komunalna-kalkulacka/';
+  function rrzEl(k){var r=RRZ[k]; if(!r)return null;
+    var ch=Math.round((r[1]/r[0]-1)*1000)/10;
+    var f=function(x){return x.toLocaleString('sk-SK',{minimumFractionDigits:1,maximumFractionDigits:1});};
+    var e=document.createElement('div');e.className='civic-strip civic-strip--rrz';
+    e.innerHTML='<span class="civic-pill" title="Odhad výnosu podielových daní (dane z príjmov fyzických osôb) pre samosprávu. Rada pre rozpočtovú zodpovednosť, december 2026."><span class="cl">Podielové dane 2027</span><span class="cv">'+f(r[1])+' mil. €</span><span class="cs">'+(ch>=0?'+':'')+ch.toFixed(1).replace('.',',')+' % oproti 2026 ('+f(r[0])+' mil. €)</span></span>'
+      +'<span class="civic-rrz-src">Odhad: <a href="'+RRZURL+'" target="_blank" rel="noopener">Komunálna kalkulačka RRZ</a>, 12/2026</span>';
+    return e;}
+  function distKey(raw,lbl){ if(/Petržalka/.test(lbl))return 'ba_petrzalka'; if(/Západ/.test(lbl))return 'ke_zapad';
+    if(/Staré Mesto/.test(lbl))return raw==='kosice'?'ke_stare_mesto':'ba_stare_mesto'; return null; }
   function nf(n){return n.toLocaleString('sk-SK');}
   function dec(n){return String(n).replace('.',',');}
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -799,15 +815,18 @@ try{
     var raw=sec.id.replace('city-',''),first=true;
     sec.querySelectorAll('.role-divider').forEach(function(dv){
       var lbl=((dv.querySelector('.role-divider__label')||{}).textContent||'');
-      if(/starostu/i.test(lbl))return;  /* MČ starosta rows have no civic data (rozpocet/účasť) */
-      var isV=/predsed/i.test(lbl);
-      var key=isV?((VUC[raw]||MAP[raw]||raw)+'_vuc'):((MAP[raw]||raw)+'_primator');
-      var d=CIVIC[key]; if(!d)return;
+      var isD=/starostu MČ/i.test(lbl), isV=/predsed/i.test(lbl);
+      var key=isD?distKey(raw,lbl):(isV?((VUC[raw]||MAP[raw]||raw)+'_vuc'):((MAP[raw]||raw)+'_primator'));
       var n=dv.nextElementSibling;
       while(n&&!(n.classList&&n.classList.contains('cand-grid')))n=n.nextElementSibling;
+      var rz=rrzEl(key);
+      if(rz){ if(n)n.parentNode.insertBefore(rz,n); else dv.parentNode.insertBefore(rz,dv.nextSibling); }
+      if(/starostu/i.test(lbl))return;  /* MČ starosta and mayoral rows: no civic strip (only the RRZ estimate) */
+      var d=CIVIC[key]; if(!d)return;
       var strip=stripEl(d,PREV[key],key),src=srcEl(d,first);first=false;
       if(n){n.parentNode.insertBefore(strip,n);n.parentNode.insertBefore(src,n);}
       else{dv.parentNode.insertBefore(strip,dv.nextSibling);strip.parentNode.insertBefore(src,strip.nextSibling);}
+      if(rz)src.parentNode.insertBefore(rz,src.nextSibling);
     });
     /* Náhodné poradie kandidátov v každej mriežke (proti pozičnému skresleniu) */
     sec.querySelectorAll('.cand-grid').forEach(function(grid){
@@ -975,7 +994,7 @@ body.agent-on .agent-toggle__thumb{transform:translateX(16px);background:#1A7A42
 
 <script>
 (function(){
-  window.CAND_EMAIL={"Robert Dohál": "cm9ib2RvaGFsQGdtYWlsLmNvbQ==", "František Oľha": "aW5mb0BmZXJvb2xoYS5zaw==", "Rastislav Mochnacký": "cmFzdGlzbGF2Lm1vY2huYWNreUBwcmVzb3Yuc2s=", "Pavel Hagyari": "cGF2ZWwuaGFneWFyaUBwcmVzb3Yuc2s=", "Martin Eštočák": "aW5mb0BtYXJ0aW5lc3RvY2FrLnNr", "Artúr Benes": "YXJ0dXIuYmVuZXNAcG9zbGFuZWMucHNrLnNr", "Milan Majerský": "cHJlZHNlZGFAcHNrLnNr", "Milan Mazurek": "bWF6dXJla0BobnV0aWUtcmVwdWJsaWthLnNr", "Marián Geci": "aW5mb0ByZXN0YXJ0c2suc2s=", "Jaroslav Polaček": "aW5mb0BqYXJvcG9sYWNlay5zaw==", "Martin Mudrák": "a29udGFrdEBtYXJ0aW5tdWRyYWsuc2s=", "Ladislav Lörinc": "bGFkaXNsYXYubG9yaW5jQGdtYWlsLmNvbQ==", "Igor Petrovčik": "c3Rhcm9zdGFAa29zaWNlLWNpdHkuc2s=", "Renáta Zolnaiová": "em9sbmFpb3ZhQGdtYWlsLmNvbQ==", "Igor Holéczy": "a29zaWNlLnN0YXJlbWVzdG9AcHJvZ3Jlc2l2bmVzbG92ZW5za28uc2s=", "Marcel Vrchota": "dmlhY3ByZXRlcmFzdUBnbWFpbC5jb20=", "Andrej Sitkár": "YW5kcmVqLnNpdGthckBucnNyLnNr", "Michal Starec": "a29udGFrdEBrb3NpY2thc3RyYW5hLnNr", "Igor Šimko": "cG9jdXZhbXZhc0BpZ29yc2lta28uc2s=", "Marián Porvažník": "a29udGFrdEBwb3J2YXpuaWsuc2s=", "Rastislav Trnka": "aW5mb0ByYXN0b3RybmthLnNr", "Džemal Kodrazi": "cHJpbmNpcC5uZXRAZ21haWwuY29t", "Matúš Vallo": "a29udGFrdHVqQHRlYW1iYS5zaw==", "Ľubomír Geci": "a29udGFrdEBsdWJvbWlyZ2VjaS5zaw==", "Zuzana Šubová": "enV6YW5hLnN1Ym92YUBzbG92ZW5za2lwaXJhdGkuc2s=", "Jozef Ráž ml.": "aW5mb0Bqb3plZnJhei5zaw==", "Matej Vagač": "c3Rhcm9zdGFAc3RhcmVtZXN0by5zaw==", "Zuzana Aufrichtová": "aW5mb0BhdWZyaWNodG92YS5zaw==", "Daniel Klimovský": "a2xpbW92c2t5ZGFuaWVsQGdtYWlsLmNvbQ==", "Ján Hrčka": "a29udGFrdEBzdHJhbmFrcmFqaW5hLnNr", "Zuzana Krajčovičová": "a3JhamNvdmljb3ZhQHByYXZvbmFwcmF2ZHUuc2s=", "Juraj Droba": "cHJlZHNlZGFAcmVnaW9uLWJzay5zaw==", "Dávid Staruch": "ZGF2aWRAc3RhcnVjaC5ldQ==", "Samuel Migaľ": "aW5mb0B6bWVuYS5zaw==", "Ľubomír Goliaš": "bWFyY2VrLnBrQGdtYWlsLmNvbQ==", "Peter Fiabáne": "aW5mb0BmaWFiYW5lLnNr", "Peter Cibulka": "Y2lidWxrYS56aWxpbmFAZ21haWwuY29t", "Rastislav Johanes": "cmFzdG9Aam9oYW5lcy5zaw==", "Anton Kozlík": "YW50b24ua296bGlrQGplZG5vbWVzdG8uc2s=", "Martin Kapitulík": "bWFydGluQG1hcnRpbmthcGl0dWxpay5zaw==", "Igor Choma": "aWdvcmNobTY5OUBnbWFpbC5jb20=", "Erika Jurinová": "aW5mb0BqdXJpbm92YS5zaw==", "Henrich Varga": "aGVucmljaHZhcmdhLm5za0BnbWFpbC5jb20=", "Tibor Csenger": "dGlib3IuY3NlbmdlckB1bnNrLnNr", "Branislav Becík": "aW5mb0BicmFuaXNsYXZiZWNpay5zaw==", "Ondrej Lunter": "aW5mb0BsdW50ZXIyMDI2LnNr", "Miroslav Suja": "c3VqYUBobnV0aWUtcmVwdWJsaWthLnNr", "Ján Nosko": "aW5mb0BqYW5ub3Nrby5zaw==", "Matúš Molitoris": "bWF0dXMubW9saXRvcmlzQGJhbnNrYWJ5c3RyaWNhLnNr", "Tomáš Sobota": "aW5mb0B0b21hc3NvYm90YS5zaw==", "Diana Javorčíková": "ZGlhbmFAZGlhbmFqYXZvcmNpa292YS5zaw==", "Andrea Čajková": "a29udGFrdEB0cm5hdmFwbHVzLnNr", "Eva Nemčovská": "bWVkaWFAZXZhbmVtY292c2thLnNr", "Branislav Baroš": "aW5mb0B0cm5hdmFwcmVrYXpkZWhvLnNr", "Jozef Viskupič": "aW5mb0B0cm5hdnNreXp1cGFuLnNr", "Matej Lančarič": "aW5mb0BtYXRlamxhbmNhcmljLnNr", "József Berényi": "YmVyZW55aWpvenNlZkBta3Auc2s=", "Natália Svítková": "aW5mb0BuYXRhbGlhc3ZpdGtvdmEuc2s=", "Jaroslav Baška": "cHJlZHNlZGFAdHNrLnNr", "Anton Danko": "cHJpbWF0b3JAcG9wcmFkLnNr", "Jozef Králik": "aW5mb0Bqb3plZmtyYWxpay5zaw==", "Milan Ftorek": "aW5mb0ByZXN0YXJ0bWFydGluYS5zaw==", "Matej Turzo": "bWF0ZWp0dXJ6bzEwQGdtYWlsLmNvbQ==", "Michal Uherčík": "bWljaGFsQHVoZXJjaWsuc2s=", "Ján Danko": "amFuLmRhbmtvQG1hcnRpbi5zaw==", "Igor Hubáček": "a29udGFrdEBobnV0aWUtcmVwdWJsaWthLnNr", "Adnan Akram": "ZWxjLnNudkBnbWFpbC5jb20=", "Lukáš Goduš": "c252QGx1a2FzZ29kdXMuc2s=", "Dávid Demečko": "ZGF2aWQuZGVtZWNrb0BucnNyLnNr", "Judita Iľašová": "aWxhc292YUBzdXBlcnpzLnNr", "Miroslav Uhrin": "a2FtcGFuQG1pcm9zbGF2dWhyaW4uc2s=", "Miroslav Dufinec": "bWlyb3NsYXZAZHVmaW5lYy5zaw==", "Erik Sibal": "c2liYWxAY2VudHJ1bS5zaw==", "Miroslav Vidovenec": "bWlyb3NsYXYudmlkb3ZlbmVjQGdtYWlsLmNvbQ==", "Marek Illéš": "aW5mb0BtYXJla2lsbGVzLnNr", "Marek Hattas": "bWFyZWtoYXR0YXNAZ21haWwuY29t", "Igor Kršiak": "YWhvakBpZ29ya3JzaWFrLnNr", "Zuzana Uhríková": "a3Jhak5SQGhudXRpZS1yZXB1Ymxpa2Euc2s=", "Miloš Mičega": "bWljZWdhMTk3MEBnbWFpbC5jb20=", "Lenka Kovačevičová": "cHJpbWF0b3JrYTIwMjZAbGVua2Frb3ZhY2V2aW92YS5zaw==", "Miroslav Sabol": "bWlyb3NsYXZzYWJvbDQ4QGdtYWlsLmNvbQ==", "Ján Forgáč": "aW5mb0BqYW5mb3JnYWMuc2s=", "Juraj Čarný": "anVyYWouY2FybnlAeWFob28uY29t", "Alexander Riabov": "c2FzYXJpYWJvdkBnbWFpbC5jb20=", "Zoltán Kašo": "Y2VudHJhbGFAc3Rhbmsuc2s=", "Svetlana Pavlovičová": "c3ZldGxhbmEucGF2bG92aWNvdmFAcHJlc292LnNr", "Peter Hambálek": "a3JhanR0QHN0cmFuYS1zbWVyLnNr", "Petra Hitková": "cGV0cmFoaXRrb3ZhLmJza0BnbWFpbC5jb20=", "Rastislav Gajarský": "c3RhcmVtZXN0b0BzdHJhbmEtaGxhcy5zaw==", "Ján Chalabala": "YnJhdGlzbGF2c2t5LmtyYWpAa3NzLnNr", "Ľudovít Líška": "bWFyY2VrLnBrQGdtYWlsLmNvbQ==", "Peter Poláček": "bWFydGluLmJlbHVza3lAZ21haWwuY29t", "Monika Sofiya Soročinová": "bW9uaWthLnNvZml5YS5zb3JvY2lub3ZhLmtza0BnbWFpbC5jb20=", "Jozef Obselka": "am96ZWYub2JzZWxrYUBnbWFpbC5jb20=", "Ondrej Vereš": "YnlzdHJpY2FAc3RyYW5hdmlkaWVrYS5zaw==", "Alexander Székely": "c2hvQHNoby5zaw==", "Marian Kotleba": "dGFqb21uaWtAbHNuYXNlc2xvdmVuc2tvLnNr", "Jozef Petráš": "cGV0cmFzQG1hcnRpbi5zaw==", "Renáta Habrunová": "aGFicnVub3ZhQG1hcnRpbi5zaw==", "Pavol Zemko": "aW5mb0BwYXZvbHplbWtvLnNr", "Ladislav Lőrincz": "bWFyY2VrLnBrQGdtYWlsLmNvbQ==", "Patrícia Helfenová": "aGVsZm5pbWVAaGVsZmVub3ZhLnNr", "Dušan Goda": "ZHVzYW4uZ29kYUB6YXN0dXBpdGVsc3R2b3Z1Y2tlLnNr", "Jozef Bobík": "Y2VudHJhbGFAc3Rhbmsuc2s=", "Eva Copáková": "ZXZhLmNvcGFrQGdtYWlsLmNvbQ==", "Pavol Bečarik": "cGF2b2wuYmVjYXJpa0BtZXN0b3Nudi5zaw==", "Ján Stanko": "bWFydGluLmJlbHVza3lAZ21haWwuY29t", "Roman Malatinec": "YnlzdHJpY2FAc3RyYW5hdmlkaWVrYS5zaw==", "Daniel Galas": "bWFydGluLmJlbHVza3lAZ21haWwuY29t", "Ľubomír Choleva": "aXN0YW5vdmljQHZsYXN0ZW5lY2t5Ymxvay5zaw==", "Michal Albert": "aW5mb0BicmF0aWFzbG92ZW5za2Euc2s=", "Peter Plančík": "c2VrckBrc3Muc2s=", "Jaroslav Rusina": "amFyb3NsYXZAcnVzaW5henVwYW4uc2s=", "Jana Chlustinová": "bWFydGluLmJlbHVza3lAZ21haWwuY29t", "Milan Pova": "c2VrckBrc3Muc2s="};
+  window.CAND_EMAIL={}; /* kontakty na kandidátov boli po voľbách odstránené */
   window.__decEmail=function(b){try{return decodeURIComponent(escape(atob(b)));}catch(e){return atob(b);}};
   var GLOBE='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18\"/></svg>', MAIL='<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/></svg>';
   var css=document.createElement('style');
